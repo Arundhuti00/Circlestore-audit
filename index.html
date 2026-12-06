@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" title="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A first visit to Circle · Arundhuti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Caveat:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, cinematic walk-through — one buyer, one screen at a time, few words.
+   IDEA: a storyboard. The real screen sits centre stage; the buyer thinks on the left; the audit annotates on the right.
+   PICTURE: a browser frame that zooms into the exact pixel that hurts, with a hand-drawn red ring.
+   COLOUR and TYPE: Circle near-black and lime; red/amber/grey severities; Geist + Caveat.
+   LAYOUT: fixed stage, arrow-key navigation, top progress bar, scene counter, hash per scene. */
+:root{color-scheme:dark;--bg:#0c0c0b;--ink:#f3f4f0;--dim:#8d908a;--mute:#5f625c;--card:#171716;--line:rgba(255,255,255,.08);
+--lime:#b6e34f;--note:#eef6d3;--noteInk:#1b1f12;--maj:#ff6b61;--min:#f2b84b;--cos:#9aa0a6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(90% 70% at 70% 20%,#17180f 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 'Geist',system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:8px}
+.bar{position:fixed;left:0;top:0;height:3px;background:var(--lime);width:0;transition:width .45s cubic-bezier(.3,.8,.3,1);z-index:30;box-shadow:0 0 10px rgba(182,227,79,.6)}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:13px;color:var(--dim);z-index:20}
+.top b{color:var(--ink);font-weight:500}
+.brand{display:flex;gap:8px;align-items:center}.brand i{width:20px;height:11px;border-radius:6px;border:2px solid var(--lime)}
+.navb{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:20;font-size:12px;color:var(--mute)}
+.navb button{width:44px;height:44px;border-radius:50%;background:#1d1d1b;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;transition:background .2s,opacity .2s}
+.navb button:hover{background:#2a2a27}.navb button:disabled{opacity:.3;cursor:default}
+.navb .nx{background:#fff;color:#111}.navb .nx:hover{background:#e8e8e8}
+#stage{position:fixed;inset:46px 0 74px;display:grid;place-items:center;padding:0 24px;transition:opacity .32s ease,transform .32s ease}
+#stage[data-side=l]{cursor:w-resize}#stage[data-side=r]{cursor:e-resize}
+#stage.out{opacity:0;transform:translateY(10px)}
+/* text scenes */
+.tx{max-width:760px;text-align:center;display:grid;justify-items:center;gap:18px}
+.pill{font-size:13px;padding:6px 13px;border-radius:999px;background:#1f1f1d;box-shadow:inset 0 0 0 1px var(--line);color:#d9dbd5}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,76px);line-height:1.02}
+h2{font-size:clamp(30px,4.2vw,52px);line-height:1.08}
+h1 em,h2 em{font-style:normal;color:var(--dim)}
+.lede{color:var(--dim);font-size:clamp(16px,1.5vw,19px);max-width:52ch;text-wrap:pretty;margin:0}
+.hint{font-size:13px;color:var(--mute)}.hint kbd{font:inherit;background:#fff;color:#111;border-radius:5px;padding:1px 6px;margin:0 3px}
+.box{background:var(--card);border-radius:18px;padding:22px 24px;text-align:left;width:min(560px,100%)}
+.box h4{margin:0 0 14px;font-weight:500;font-size:15px;color:#d9dbd5}
+.br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:12px;font-size:14px}
+.br b{font-weight:500;font-size:16px}.br b small{color:var(--mute);font-weight:400;font-size:12px;margin-left:4px}
+.br .t{grid-column:1/-1;height:6px;border-radius:3px;background:#262624;overflow:hidden}
+.br .t i{display:block;height:100%;width:0;border-radius:3px;transition:width 1s cubic-bezier(.2,.8,.2,1) .25s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chips span{font-size:13px;padding:6px 12px;border-radius:999px;background:#1f1f1d;box-shadow:inset 0 0 0 1px var(--line)}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.figure{background:#fff;border-radius:26px;padding:16px 44px 0;height:clamp(210px,36vh,320px);box-shadow:0 0 0 6px rgba(182,227,79,.12),0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+.figure img{height:100%;display:block}
+.avatar{width:120px;height:120px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(182,227,79,.12),0 20px 50px rgba(0,0,0,.5)}
+.fine{font-size:12px;color:var(--mute)}
+.list{display:grid;gap:10px;width:min(620px,100%);text-align:left}
+.li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:14px 16px;font-size:15px;opacity:0;transform:translateY(8px);animation:pop .45s cubic-bezier(.2,.9,.3,1.1) forwards}
+.li b{font-weight:500;font-size:20px;color:var(--lime);text-align:center}
+.li span small{display:block;color:var(--dim);font-size:13px}
+.end{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.end button{padding:12px 18px;border-radius:999px;font-size:14px;box-shadow:inset 0 0 0 1px #444}
+.end button.w{background:#fff;color:#111;box-shadow:none}
+.cta2{font-size:16px!important;padding:15px 24px!important;box-shadow:0 0 30px rgba(182,227,79,.35)!important;transition:transform .2s}.cta2:hover{transform:scale(1.04)}
+.upnext{font-family:'Caveat',cursive;font-size:24px;background:var(--lime);color:#111;padding:2px 14px;border-radius:999px;transform:rotate(-3deg)}
+/* device scenes */
+.dev{width:min(1520px,100%);height:100%;display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) minmax(0,270px);gap:28px;align-items:center}
+.col{display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:0}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);align-self:flex-end;margin-bottom:2px}
+.who img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff}
+.say{align-self:flex-end;max-width:290px;background:#fff;color:#141414;border-radius:20px 20px 4px 20px;padding:13px 17px;font-size:17px;line-height:1.4;letter-spacing:-.01em;transition:all .4s}
+.say.old{background:#2a2a28;color:#9b9d97;font-size:14px;padding:10px 14px}
+.enter{animation:pop .42s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
+.nt{border-radius:16px;padding:15px 17px;font-size:14px;line-height:1.45;background:var(--note);color:var(--noteInk);box-shadow:0 14px 40px rgba(0,0,0,.4);transition:opacity .4s,transform .4s}
+.nt.old{opacity:.3;transform:scale(.97)}
+.nt h5{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;letter-spacing:-.01em}
+.nt h5 svg{flex:none}
+.nt p{margin:0}
+.nt .sv{display:inline-block;margin-top:9px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#1b1f12;color:#fff}
+.nt .sv.m{background:#c93a33}.nt .sv.n{background:#9a6200}.nt .sv.c{background:#5d6166}
+.nt.good{background:#1d2a10;color:#e4f3c4;box-shadow:inset 0 0 0 1px rgba(182,227,79,.3)}
+.nt.good .sv{background:var(--lime);color:#111}
+.frame{border-radius:16px;overflow:hidden;background:#151515;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 100px rgba(0,0,0,.65);max-height:100%;display:flex;flex-direction:column}
+.chrome{height:34px;flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;background:#1d1d1c;font-size:12px;color:var(--dim)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#3a3a37}
+.url{margin:0 auto;padding:4px 14px;border-radius:7px;background:#121211;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{font-size:12px;padding:3px 10px;border-radius:999px;background:#262624;color:#d9dbd5;white-space:nowrap;transition:background .3s,color .3s}
+.acts.bump{background:var(--lime);color:#111}
+.vp{position:relative;aspect-ratio:1456/827;overflow:hidden;background:#0e0e0e}
+.ly{position:absolute;inset:0;transition:transform .9s cubic-bezier(.45,.05,.2,1),opacity .55s ease;transform-origin:50% 50%}
+.ly img{width:100%;height:100%;display:block;object-fit:cover}
+.mk{position:absolute;border:2.5px solid var(--maj);border-radius:50%;transform:rotate(-3deg);clip-path:inset(0 100% 0 0);box-shadow:0 0 14px rgba(255,107,97,.35)}
+.mk.on{animation:draw .7s cubic-bezier(.5,0,.2,1) .75s forwards}
+.mk.g{border-color:var(--lime);box-shadow:0 0 14px rgba(182,227,79,.4)}
+@keyframes draw{to{clip-path:inset(0 0 0 0)}}
+.tag{position:absolute;font-family:'Caveat',cursive;font-size:24px;color:var(--maj);white-space:nowrap;opacity:0;animation:pop .4s ease 1.3s forwards;text-shadow:0 2px 10px #000}
+.track{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:min(820px,100%);margin-top:10px}
+.track::before{content:"";position:absolute;left:7%;right:7%;top:17px;height:2px;background:linear-gradient(90deg,var(--lime),rgba(182,227,79,.15))}
+.stp{display:grid;justify-items:center;gap:8px;font-size:13px;color:var(--dim);opacity:0;animation:pop .4s ease forwards}
+.stp i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-style:normal;color:#111;background:var(--lime);position:relative;z-index:1;font-size:13px}
+.stp.d i{background:#ff8f5a}.stp.q i{background:#1d1d1b;color:var(--dim);box-shadow:inset 0 0 0 1px #333}
+.wall{position:absolute;top:-6px;width:8px;height:48px;border-radius:4px;transform:translateX(-50%) scaleY(0);transform-origin:top;background:repeating-linear-gradient(135deg,var(--maj) 0 5px,#5a1f1a 5px 10px);box-shadow:0 0 20px rgba(255,107,97,.7);animation:drop .6s cubic-bezier(.4,1.6,.4,1) forwards}
+@keyframes drop{to{transform:translateX(-50%) scaleY(1)}}
+/* ---------- part two ---------- */
+.flows{display:grid;gap:22px;width:min(1000px,100%);text-align:left}
+.flow h4{margin:0 0 10px;font-weight:500;font-size:15px;color:#d9dbd5;display:flex;gap:10px;align-items:baseline}
+.flow h4 small{color:var(--mute);font-weight:400;font-size:13px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fc2{font-size:13px;padding:8px 12px;border-radius:10px;background:#1f1f1d;box-shadow:inset 0 0 0 1px var(--line);opacity:0;animation:pop .4s ease forwards;white-space:nowrap}
+.fc2 b{font-weight:500;color:var(--dim);margin-right:6px}
+.fc2.bad{background:#2a1513;box-shadow:inset 0 0 0 1px rgba(255,107,97,.35);color:#ffb4ad}
+.fc2.good{background:#1d2a10;box-shadow:inset 0 0 0 1px rgba(182,227,79,.35);color:#dff3b5}
+.fl .ar{color:var(--mute);font-size:13px}
+.wall2{width:7px;height:30px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--maj) 0 5px,#5a1f1a 5px 10px);box-shadow:0 0 14px rgba(255,107,97,.6)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(900px,100%);text-align:left}
+.g2{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:16px;padding:14px 16px;font-size:14px;opacity:0;animation:pop .45s ease forwards}
+.g2 h5{margin:0 0 4px;font-size:15px;font-weight:500;display:flex;gap:8px;align-items:center}
+.g2 p{margin:0;color:var(--dim)}
+.g2 .id{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,107,97,.15);color:var(--maj)}
+.g2 .ok{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(182,227,79,.15);color:var(--lime)}
+/* prototype shell */
+.proto .vp{background:#fff}
+.dev.proto{grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,260px);gap:24px}
+.app{color-scheme:light;position:absolute;left:0;top:0;width:1120px;height:636px;transform-origin:0 0;font-family:'Geist',system-ui,sans-serif;color:#141414;background:#fff;overflow:hidden;font-size:14px;line-height:1.4}
+.app button{cursor:pointer}
+.ah{height:84px;display:flex;align-items:center;gap:26px;padding:0 34px;background:linear-gradient(100deg,#0b0c14 0%,#121630 55%,#1a2330 100%);color:#fff}
+.lg{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:34px;letter-spacing:-.05em;color:#b4e34a;line-height:.9}
+.lg small{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:500;letter-spacing:0;color:#fff;margin-top:6px;white-space:nowrap}
+.hl{display:flex;gap:26px;font-size:14px;margin-left:auto;white-space:nowrap;color:#e8e9f0}
+.sell{background:#b4e34a;color:#111;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
+.sgn{background:#fff;color:#111;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
+.app{font-family:'Plus Jakarta Sans',sans-serif}
+.am{display:grid;grid-template-columns:78px 470px minmax(0,1fr);gap:14px;padding:22px 34px 0 40px}
+.th{display:grid;gap:7px;align-content:start}.th i{display:block;height:68px;border-radius:6px;background:center/cover;position:relative}.th i:first-child{box-shadow:0 3px 0 #b4e34a}
+.th i b{position:absolute;left:5px;bottom:5px;font-size:9px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:4px;font-style:normal}
+.mi{height:510px;border-radius:14px;background:url(img/pixel.jpg) center/cover;position:relative}
+.mi span{position:absolute;left:12px;bottom:12px;background:#e2f5c4;color:#1c2b06;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px}
+.mi em{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-style:normal;padding:3px 9px;border-radius:7px}
+.inf{padding-left:14px}
+.tr{display:flex;justify-content:space-between;align-items:flex-start}
+.inf h3{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;color:#1c1c1c}
+.ic2{display:flex;gap:10px;color:#2b3a6b}
+.inf .ds{color:#6b6b6b;margin:6px 0 10px;font-size:13.5px;line-height:1.4}
+.pr{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pr b{font-size:23px;font-weight:600;color:#1c1c1c}.pr s{color:#9a9a9a;font-size:12px}
+.pr em{font-style:normal;background:#2e9e5b;color:#fff;font-size:11px;font-weight:700;padding:3px 9px 3px 12px;transform:rotate(-4deg);clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+.dm{border-radius:8px;background:linear-gradient(90deg,#e8f7d8,#f4fbec 70%,#fff);padding:7px 10px;margin-bottom:9px;color:#1c6b1c;font-size:13px}
+.dm label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#1c6b1c;margin-bottom:6px}
+.dmr{display:flex;gap:6px}
+.dmr input{color:#141414;flex:1;height:32px;border-radius:7px;border:1.5px solid #c9e3b0;padding:0 10px;font:inherit;font-size:13.5px;letter-spacing:.06em;outline:none;background:#fff}
+.dmr input:focus{border-color:#7fb51d;box-shadow:0 0 0 3px rgba(182,227,79,.35)}
+.dmr button,.lbtn{height:32px;border-radius:7px;border:0;background:#1e3557;color:#fff;font:inherit;font-size:13px;font-weight:600;padding:0 14px}
+.dm .hint{font-size:11px;color:#5f7f4f;margin-top:5px}
+.dm.ok{padding:8px 10px}.dm.no{background:linear-gradient(90deg,#fde3e0,#fff3f1 70%,#fff);color:#a2342b}
+.dm .res{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px}
+.dm .res b{font-weight:700}
+.dm .res a{color:#2b4fd6;font-size:12px;cursor:pointer;white-space:nowrap;font-weight:600}
+.dm .alts{display:flex;gap:8px;margin-top:6px}.dm .alts button{height:26px;font:inherit;font-size:11.5px;border-radius:7px;border:1px solid #e3b7b2;background:#fff;color:#a2342b;padding:0 10px}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pop{display:flex;align-items:center;gap:8px;background:#e8f0fd;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:9px;color:#2a3550}
+.pop b{color:#1d3a8a;font-weight:700}.pop .st{margin-left:auto;display:flex;gap:12px;font-weight:600}
+.gc{border-radius:10px;background:#fbf6fe;box-shadow:inset 0 0 0 1.5px #f0dcfb;margin-bottom:9px;overflow:hidden}
+.gc .t1{display:flex;gap:9px;align-items:center;padding:8px 12px}
+.gc .t1 b{display:block;color:#5b1f8c;font-size:13.5px;font-weight:700}.gc .t1 span{font-size:12px;color:#333}
+.gc .t2{background:#f6ecfc;text-align:center;font-size:11.5px;color:#5b1f8c;padding:5px}
+.cash{border-radius:8px;background:linear-gradient(90deg,#fff8e6,#fdeef0);text-align:center;font-size:12.5px;padding:7px;margin-bottom:10px;color:#6b4a00}
+.cash b{font-weight:700}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cta button{height:44px;border-radius:9px;border:0;font:inherit;font-size:15.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.bn{background:#a9e64f;color:#111}.mo{background:#1e3557;color:#fff}
+.bn[disabled]{background:#e4e6df;color:#8b8d86;cursor:not-allowed}
+.why0{font-size:12px;color:#a2342b;margin-top:6px}
+.ov{position:absolute;inset:0;background:rgba(10,10,20,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+.dw{position:absolute;top:0;right:0;bottom:0;width:430px;background:#fff;transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+.open .ov{opacity:1;pointer-events:auto}.open .dw{transform:none}
+.dwh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px;font-weight:600;font-size:17px}
+.dwh button{border:0;background:#f1f1ee;width:30px;height:30px;border-radius:50%;font-size:16px}
+.it{display:flex;gap:12px;align-items:center;margin:0 20px;padding:10px;border-radius:12px;background:#f6f7f3}
+.it i{width:46px;height:46px;border-radius:8px;background:url(img/pixel.jpg) center/cover;flex:none}
+.it div{flex:1;font-size:13px}.it b{display:block;font-weight:600;font-size:13.5px}.it span{color:#777;font-size:12px}
+.it strong{font-weight:600;font-size:15px}
+.stp2{display:flex;gap:6px;margin:14px 20px 4px}
+.stp2 i{flex:1;height:4px;border-radius:2px;background:#e8e9e4;transition:background .3s}.stp2 i.on{background:#7fb51d}
+.sl2{display:flex;gap:6px;margin:0 20px 10px;font-size:11px;color:#888}.sl2 span{flex:1}
+.pn{padding:6px 20px 20px;flex:1;overflow:auto;display:none}.pn.on{display:block;animation:pop .35s ease}
+.rows{display:grid;gap:7px;font-size:13.5px;margin-bottom:12px}
+.rows div{display:flex;justify-content:space-between}
+.rows .tt{border-top:1px dashed #ddd;padding-top:8px;font-weight:600;font-size:15px}
+.cc{font-size:12px;background:#fff7e0;color:#7a5a00;border-radius:8px;padding:7px 10px;margin-bottom:14px}
+.fld{display:grid;gap:5px;margin-bottom:10px}
+.fld label{font-size:12px;font-weight:600;color:#333}
+.fld input{background:#fff;color:#141414;height:40px;border-radius:9px;border:1.5px solid #d6d8d0;padding:0 12px;font:inherit;font-size:14px;outline:none}
+.fld input:focus{border-color:#7fb51d;box-shadow:0 0 0 3px rgba(182,227,79,.35)}
+.fld input[readonly]{background:#f4f5f1;color:#555}
+.ph{display:flex;gap:8px}.ph span{height:40px;display:grid;place-items:center;padding:0 10px;border-radius:9px;background:#f1f2ee;font-size:14px}.ph input{flex:1}
+.via{display:flex;gap:6px;margin:2px 0 12px}
+.via button{flex:1;height:34px;border-radius:9px;border:1.5px solid #d6d8d0;background:#fff;font:inherit;font-size:12.5px}
+.via button.on{border-color:#7fb51d;background:#f1f9e2;font-weight:600}
+.pbtn{width:100%;height:44px;border-radius:10px;border:0;background:var(--lime);color:#111;font:inherit;font-size:15px;font-weight:600}
+.pbtn[disabled]{background:#e4e6df;color:#8b8d86;cursor:not-allowed}
+.otp{display:flex;gap:10px;margin:8px 0 8px}
+.otp input{background:#fff;color:#141414;width:52px;height:56px;text-align:center;font:inherit;font-size:22px;border-radius:10px;border:1.5px solid #d6d8d0;outline:none}
+.otp input:focus{border-color:#7fb51d;box-shadow:0 0 0 3px rgba(182,227,79,.35)}
+.small{font-size:12px;color:#777}
+.pm{display:grid;gap:8px;margin-bottom:14px}
+.pm label{display:flex;align-items:center;gap:10px;border:1.5px solid #e1e3db;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.pm label.on{border-color:#7fb51d;background:#f6fbec}
+.done{position:absolute;inset:0;background:rgba(255,255,255,.96);display:grid;place-items:center;text-align:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .3s}
+.done.on{opacity:1;pointer-events:auto}.done b{display:block;font-size:20px;margin-bottom:6px}
+.toast2{position:absolute;left:50%;bottom:18px;transform:translate(-50%,20px);background:#141414;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:all .3s;pointer-events:none}
+.toast2.on{opacity:1;transform:translate(-50%,0)}
+/* coach mark */
+.ring{position:absolute;border-radius:12px;box-shadow:0 0 0 3px var(--lime),0 0 0 9px rgba(182,227,79,.25),0 0 30px rgba(182,227,79,.6);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.3,1);animation:pulse 1.6s ease-in-out infinite;z-index:5}
+@keyframes pulse{50%{box-shadow:0 0 0 3px var(--lime),0 0 0 14px rgba(182,227,79,.12),0 0 40px rgba(182,227,79,.7)}}
+.clab{position:absolute;z-index:6;pointer-events:none;font-family:'Caveat',cursive;font-size:24px;font-weight:600;color:#111;background:var(--lime);padding:2px 12px;border-radius:999px;white-space:nowrap;transition:all .45s cubic-bezier(.3,.8,.3,1);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.clab svg{position:absolute;overflow:visible}
+.clab path{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round}
+.help{border-radius:16px;background:var(--note);color:var(--noteInk);padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.help .k{font-size:12px;font-weight:600;color:#5b6b33;text-transform:none;margin-bottom:4px}
+.help h5{margin:0 0 10px;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.help .w{font-size:13.5px;line-height:1.45;border-top:1px solid rgba(0,0,0,.1);padding-top:10px}
+.help .w b{display:block;font-size:12px;color:#5b6b33;margin-bottom:2px}
+.help .bt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.help .bt button{font-size:12.5px;padding:7px 12px;border-radius:999px;background:#1b1f12;color:#fff}
+.help .bt button.g{background:transparent;color:#1b1f12;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.help .try{font-size:12.5px;margin-top:8px;color:#3d4a1f}
+.help.enter{animation:pop .42s cubic-bezier(.2,.9,.3,1.2) both}
+
+.chap{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:999px;background:#1a1a18;box-shadow:inset 0 0 0 1px var(--line)}
+.chap button{font-size:12.5px;padding:6px 14px;border-radius:999px;color:var(--dim);transition:all .25s}
+.chap button:hover{color:var(--ink)}
+.chap button.on{background:#fff;color:#111}
+@media(max-width:600px){.brand>span{display:none}}
+.hmw{position:relative;width:min(620px,100%);margin-top:4px}
+.hk{margin:0 0 10px;color:var(--dim);font-size:15px;text-align:left;opacity:0;animation:pop .4s ease .7s forwards}
+.li.pick{background:#1d2a10;box-shadow:inset 0 0 0 1.5px var(--lime),0 0 34px rgba(182,227,79,.22)}
+.solve{position:absolute;right:calc(100% + 8px);top:-16px;font-family:'Caveat',cursive;font-size:28px;font-weight:600;color:var(--lime);white-space:nowrap;opacity:0;animation:pop .45s ease 1.9s forwards;text-align:right}
+.solve svg{display:block;margin:2px 0 0 auto;overflow:visible}
+.solve path{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160;animation:dash .8s ease 2.2s forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+.br.hr{margin-bottom:9px}.br.hr span:first-child{display:flex;align-items:center;gap:10px;color:#a9aca5}.br.hr.hi span:first-child{color:var(--ink)}
+.hc{font-style:normal;font-size:11.5px;font-weight:600;width:38px;text-align:center;padding:2px 0;border-radius:6px;background:#262624;color:#d9dbd5}
+.br.hr.hi .hc{background:var(--lime);color:#111}
+@media(max-width:1000px){.solve{position:static;text-align:left;margin:0 0 6px}.solve svg{display:none}}
+@media(max-width:1000px){
+ body{overflow:auto}#stage{position:relative;inset:auto;min-height:calc(100vh - 120px);padding:60px 16px 100px}
+ .dev{grid-template-columns:1fr;gap:14px;height:auto}.col.l{order:2}.col.r{order:3}.frame{order:1}
+ .say.old,.nt.old{display:none}.say{align-self:flex-start;border-radius:20px 20px 20px 4px}.who{align-self:flex-start}.navb span{display:none}
+ .track{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px}.track::before{display:none}.wall{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body title="">
+<div class="bar" id="bar"></div>
+<div class="top"><span class="brand"><i></i><span><b>Arundhuti</b> · Circle audit</span></span><nav class="chap" aria-label="Chapters"><button data-ch="0">The audit</button><button data-ch="16">The fix</button></nav><span id="ctr">1 / 1</span></div>
+<main id="stage" aria-live="polite"></main>
+<nav class="navb" aria-label="Story navigation">
+ <button id="pv" aria-label="Previous">←</button><button class="nx" id="nx" aria-label="Next">→</button>
+</nav>
+
+<script>
+{
+const AV=`<img src="img/rohan-bust.jpg" alt="">`;
+const PIN=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>`;
+const CHK=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const SV={m:'Major',n:'Minor',c:'Cosmetic'};
+const U={home:'circlestore.in',search:'circlestore.in/?search=iphone+13',typo:'circlestore.in/?search=iphnoe',pdp:'circlestore.in/product/google-pixel-9-pro-xl-256-gb'};
+/* h = heuristic note; g = what works */
+const S=[
+ {t:'tx',html:`<span class="pill">A story-led heuristic evaluation</span><h1>A first visit to <em>Circle.</em></h1><p class="lede">One buyer, from curiosity to checkout, and the two walls in between.</p><div class="end"><button class="w" data-next="1">Start the story →</button><button data-go="16">Skip to the solution</button></div><p class="hint">or press <kbd>→</kbd></p>`},
+ {t:'tx',html:`<span class="pill">Before the story</span><h2>I tested the buyer flow <em>against Nielsen’s 10 heuristics.</em></h2>
+  <div class="box"><h4>19 issues found</h4>
+  <div class="br"><span>Major</span><b>8<small>42%</small></b><span class="t"><i style="background:var(--maj)" data-w="42"></i></span></div>
+  <div class="br"><span>Minor</span><b>9<small>47%</small></b><span class="t"><i style="background:var(--min)" data-w="47"></i></span></div>
+  <div class="br" style="margin:0"><span>Cosmetic</span><b>2<small>11%</small></b><span class="t"><i style="background:var(--cos)" data-w="11"></i></span></div></div>
+  <p class="lede">Rather than list them, here they are as one buyer meets them.</p>`},
+ {t:'tx',html:`<h2>Meet <em>Rohan</em></h2><div class="avatar" style="width:150px;height:150px">${AV}</div><p class="lede">Wants a good phone under ₹50,000. Has never bought second-hand online, and only trusts what he can check.</p>
+  <div class="chips"><span>First purchase</span><span>Under ₹50k</span><span>Bengaluru</span><span>Desktop</span></div><p class="fine">Rohan is illustrative. Every screen is real, captured 30 Nov – 3 Dec 2026.</p>`},
+ {t:'dev',beats:[
+  {img:'home-1206b.jpg',url:U.home,z:[50,50,1],say:`A friend said Circle has good deals on used phones.`,add:0},
+  {z:[50,34,1.15],mk:[[50,34,80,31]],say:`“Buy Smarter. Sell Faster.” Buy what? And is used stuff safe here?`},
+  {img:'home-guarantee.jpg',z:[50,34,1.15],mk:[[50,48.3,12,4]],tag:['slide 3 of 3',58,44],say:`Oh, there’s a Circle Guarantee. On the last slide.`,n:['h','Minimalist design · H8',`The guarantee, a first-time buyer’s best reason to trust Circle, is the last hero slide. The first is a slogan.`,'n']},
+  {img:'home-1206b.jpg',z:[50,82,1.7],mk:[[49.5,96.5,33,8]],say:`It wants my location already?`,n:['h','User control · H3',`The location toast covers products from the first second, before any intent.`,'c']},
+  {z:[50,50,1],say:`Endless rows of products. I’ll just search.`,n:['h','Minimalist design · H8',`34 rails, about 16,600 px tall, with overlaps like “Watches” and “Smartwatches & More”.`,'n']}]},
+ {t:'dev',beats:[
+  {img:'search.jpg',url:U.search,z:[36,20,1.5],mk:[[36,5,48,7]],say:`“iphone 13”. No suggestions as I type, but okay.`,add:3,n:['h','Recognition over recall · H6',`No suggestions, categories or recent searches until Enter.`,'n']},
+  {z:[50,50,1],mk:[[18,31,25,6]],say:`How many results is this? Are they all iPhone 13s?`,n:['h','Visibility of status · H1',`No count. Only 97 of 203 results match; unrelated items start at card 13 with no divider.`,'m']},
+  {z:[46,78,1.3],mk:[[12.5,84.5,11,4.5],[77,84.5,11,4.5]],tag:['same phone?',38,88],say:`Same phone. ₹49,900 “original” here, ₹79,900 there?`,n:['h','Consistency · H4',`The struck-through price varies per listing, so “Save” runs from ₹16,900 to ₹51,900.`,'m']},
+  {img:'price-filter.jpg',z:[50,32,1.5],mk:[[50,30,30,36]],say:`Let me sort by condition… there’s only a price range.`,n:['h','Flexibility and efficiency · H7',`No sort, and no filters for condition, storage or brand. Comparing means opening each listing.`,'m']},
+  {img:'typo.jpg',url:U.typo,z:[40,45,1.2],mk:[[20,31,28,6]],say:`Typo. “iphnoe”… photo frames?`,n:['h','Error recovery · H9',`No “Did you mean”. The results suggest Circle doesn’t stock iPhones.`,'n']}]},
+ {t:'tx',html:`<span class="pill">Pattern</span><h2>Search finds things. <em>It can’t help Rohan choose.</em></h2><p class="lede">He gives up comparing iPhones and opens a Pixel 9 Pro XL that fits his budget.</p>`},
+ {t:'dev',beats:[
+  {img:'pdp-details.jpg',url:U.pdp,z:[66,60,1.35],mk:[[72,92,32,7]],mkg:1,say:`A functional video, a condition table, an IMEI check. This feels legit.`,add:1,n:['g','What works',`Real proof of condition: seller video, a detailed table and named verification checks. The guarantee even lists what it excludes.`,'g']},
+  {z:[66,62,1.6],mk:[[64,76,20,5.5]],say:`Battery “Excellent”? What percentage? And what is “Regularly Used”?`,n:['h','Match with the real world · H2',`Grades aren’t defined, and battery health is a word, not a number.`,'n']},
+  {img:'offers.jpg',z:[50,50,1.6],mk:[[50,50,28,22]],say:`10+ offers… but how much did they offer?`,n:['h','Help and documentation · H10',`Names and times, no amounts or range. Nothing to anchor an offer to.`,'n']},
+  {img:'pdp.jpg',z:[66,42,1.55],mk:[[62,35.3,16,5]],say:`Delivery by Sunday? It doesn’t know where I live.`,n:['h','Visibility of status · H1',`A delivery date sits beside “check serviceability”. One of them is wrong for some buyers.`,'n']},
+  {z:[72,62,1.55],mk:[[75,73,42,8]],tag:['look disabled',58,86],say:`Buy Now is greyed out. Is it sold?`,n:['h','Consistency · H4',`Both CTAs look disabled before a location is set, yet both are clickable.`,'m']}]},
+ {t:'tx',html:`<span class="pill">Turning point</span><h2>The product page earns trust. <em>The next two screens spend it.</em></h2>`},
+ {t:'dev',beats:[
+  {img:'loc-modal.jpg',url:U.pdp,z:[50,50,1.5],mk:[[50,68,27,8]],say:`I tapped Buy Now. It wants my location instead.`,add:1},
+  {img:'loc-map.jpg',z:[30,28,1.5],mk:[[20,11,40,8]],tag:['full-screen map',44,20],say:`Now it’s a full-screen map. Search, type, pick, confirm.`,add:4,n:['h','Error prevention · H5',`A yes/no serviceability check turns into a full address task on a map.`,'m']},
+  {img:'pdp-after.jpg',z:[64,58,1.45],mk:[[64,48.5,19,7]],say:`…I’m back on the product page? I already said buy.`,add:1,n:['h','User control · H3',`After the location step, the purchase doesn’t resume. Rohan has to tap Buy Now again.`,'m']}]},
+ {t:'dev',beats:[
+  {img:'signin.jpg',url:U.pdp,z:[50,48,1.7],mk:[[50,46,25,7]],say:`Now it needs my WhatsApp number.`,add:2,n:['h','Flexibility and efficiency · H7',`WhatsApp OTP is the only way in. No SMS, email or Google option.`,'m']},
+  {say:`And I still haven’t seen the final price.`,add:1,n:['h','User control · H3',`Identity is asked for before fees, payment options or a total.`,'m']}]},
+ {t:'tx',key:'walls',html:`<h2>13 actions. Two walls. <em>No payment screen yet.</em></h2>
+  <div class="track" id="trk"></div><p class="lede">Checkout itself was beyond this test. Everything here happens before it.</p>`},
+ {t:'tx',html:`<span class="pill">What Rohan wouldn’t notice</span><h2>Issues under <em>the surface.</em></h2>
+  <div class="list">
+  <div class="li" style="animation-delay:.1s"><b>87%</b><span>of homepage images have no alt text<small>460 of 531. Pinch-zoom is also disabled.</small></span></div>
+  <div class="li" style="animation-delay:.2s"><b>0</b><span>search bars on product pages<small>Comparing means going back every time.</small></span></div>
+  <div class="li" style="animation-delay:.3s"><b>2</b><span>other phones’ reviews under the seller card<small>They read as reviews of this seller.</small></span></div>
+  <div class="li" style="animation-delay:.4s"><b>2</b><span>company links in the main nav<small>“Team” and “Socials” sit beside “Categories”.</small></span></div></div>`},
+ {t:'tx',html:`<span class="pill">The heuristics</span><h2>Where it broke <em>most often</em></h2><div class="box"><h4>Nielsen’s 10 heuristics · issues found against each</h4><div id="hb"></div></div>`},
+ {t:'tx',html:`<span class="pill">Opportunity areas</span><h2>How might we…</h2>
+  <div class="list">
+  <div class="li" style="animation-delay:.1s"><b>1</b><span>confirm delivery in one step, without losing the purchase?</span></div>
+  <div class="li" style="animation-delay:.18s"><b>2</b><span>make the original price one number per model?</span></div>
+  <div class="li" style="animation-delay:.26s"><b>3</b><span>help buyers compare listings of the same model?</span></div>
+  <div class="li" style="animation-delay:.34s"><b>4</b><span>give buyers a reference point for offers?</span></div>
+  <div class="li" style="animation-delay:.42s"><b>5</b><span>ask for identity only when it’s needed?</span></div></div>`},
+ {t:'tx',html:`<span class="pill">Method and scope</span><h2>How this was <em>tested</em></h2>
+  <div class="chips"><span>1 evaluator</span><span>30 Nov – 3 Dec 2026</span><span>Desktop Chrome</span><span>Logged out</span><span>Nielsen severity 0–4</span></div>
+  <p class="lede">Not covered: anything after the WhatsApp OTP, the offer form, mobile web, the app and the seller side. These are expert judgements, to be checked with real users.</p>`},
+ {t:'tx',html:`<div class="avatar" style="width:90px;height:90px">${AV}</div><h2>That was Circle <em>through Rohan’s eyes.</em></h2>
+  <div class="end"><button class="w cta2" data-next="1">See how I’d fix it →</button></div>
+  <p class="fine">An independent review by Arundhuti, Product Designer. Not affiliated with Circle.</p>`},
+ {t:'tx',html:`<span class="pill">Part two · The proposal</span><h1 style="font-size:clamp(36px,5vw,64px)">Clearing <em>the walls.</em></h1><div class="hmw"><p class="hk">How might we…</p><div class="list"><div class="li pick" style="animation-delay:0.90s"><b>1</b><span>confirm delivery in one step, without losing the purchase?</span></div><div class="li" style="animation-delay:1.04s"><b>2</b><span>make the original price one number per model?</span></div><div class="li" style="animation-delay:1.18s"><b>3</b><span>help buyers compare listings of the same model?</span></div><div class="li" style="animation-delay:1.32s"><b>4</b><span>give buyers a reference point for offers?</span></div><div class="li" style="animation-delay:1.46s"><b>5</b><span>ask for identity only when it’s needed?</span></div></div><div class="solve"><span>let’s solve this one</span><svg width="90" height="46" viewBox="0 0 90 46"><path d="M4 8 C 30 4, 60 14, 84 34"/><path d="M84 34 l -13 -2 M84 34 l -3 -12"/></svg></div></div>`},
+ {t:'tx',html:`<span class="pill">The flow, before and after</span><h2>From Buy Now to payment, <em>with no walls.</em></h2>
+  <div class="flows">
+   <div class="flow"><h4>Today <small>9 actions after the listing, and still no payment screen</small></h4><div class="fl">
+    <span class="fc2" style="animation-delay:.05s"><b>1</b>Buy Now</span><span class="ar">→</span>
+    <span class="wall2"></span>
+    <span class="fc2 bad" style="animation-delay:.15s"><b>4</b>Full-screen map, search, pick, confirm</span><span class="ar">→</span>
+    <span class="fc2 bad" style="animation-delay:.25s"><b>1</b>Buy Now again</span><span class="ar">→</span>
+    <span class="wall2"></span>
+    <span class="fc2 bad" style="animation-delay:.35s"><b>3</b>WhatsApp number, OTP</span><span class="ar">→</span>
+    <span class="fc2" style="animation-delay:.45s">No total yet</span></div></div>
+   <div class="flow"><h4>Proposed <small>5 actions after the listing, ending on payment</small></h4><div class="fl">
+    <span class="fc2 good" style="animation-delay:.7s"><b>1</b>Pincode, inline</span><span class="ar">→</span>
+    <span class="fc2 good" style="animation-delay:.8s"><b>1</b>Buy Now</span><span class="ar">→</span>
+    <span class="fc2 good" style="animation-delay:.9s"><b>1</b>See total, enter mobile</span><span class="ar">→</span>
+    <span class="fc2 good" style="animation-delay:1s"><b>1</b>OTP, autofilled</span><span class="ar">→</span>
+    <span class="fc2 good" style="animation-delay:1.1s"><b>1</b>Flat no., save</span><span class="ar">→</span>
+    <span class="fc2" style="animation-delay:1.2s">Payment</span></div></div>
+  </div>
+  <p class="lede">Three rules: never lose the purchase, show the total before asking who you are, ask only for what a courier needs.</p>`},
+ {t:'proto'},
+ {t:'tx',html:`<span class="pill">What changed</span><h2>Every wall, <em>mapped to a fix.</em></h2>
+  <div class="grid2">
+   <div class="g2" style="animation-delay:.05s"><h5><span class="id">Was</span>Buttons looked disabled</h5><p>Buy Now is always lime. If delivery isn’t possible, it says why in words.</p></div>
+   <div class="g2" style="animation-delay:.12s"><h5><span class="id">Was</span>Delivery date before location</h5><p>The date appears only after a pincode is checked.</p></div>
+   <div class="g2" style="animation-delay:.19s"><h5><span class="id">Was</span>Map and address for a yes/no check</h5><p>A 6-digit pincode answers it inline, on the product page.</p></div>
+   <div class="g2" style="animation-delay:.26s"><h5><span class="id">Was</span>Buy Now tapped twice</h5><p>A Buy Now tapped before the pincode is remembered. Checkout opens by itself once delivery is confirmed.</p></div>
+   <div class="g2" style="animation-delay:.33s"><h5><span class="id">Was</span>Identity before price</h5><p>The total sits above the phone field, and the item stays pinned through every step.</p></div>
+   <div class="g2" style="animation-delay:.4s"><h5><span class="id">Was</span>WhatsApp only</h5><p>WhatsApp stays the default, with SMS one tap away.</p></div>
+  </div>
+  <p class="lede">Next: a 5-buyer test of this prototype, then an A/B test against today’s flow.</p>`},
+ {t:'tx',html:`<div class="avatar" style="width:90px;height:90px">${AV}</div><h2>Rohan gets <em>his Pixel.</em></h2>
+  <div class="end"><button data-go="0">Watch again</button><button class="w" data-go="18">Try the prototype again</button></div>
+  <p class="fine">An independent review by Arundhuti, Product Designer. Not affiliated with Circle. Prices and fees in the prototype are samples.</p>`}
+];
+const HB=[['H1','Visibility of status',3],['H2','Match with the real world',4],['H3','User control',5],['H4','Consistency',3],['H5','Error prevention',1],['H6','Recognition over recall',4],['H7','Flexibility and efficiency',6],['H8','Minimalist design',5],['H9','Error recovery',1],['H10','Help and documentation',2]];
+
+/* ---------- interactive prototype ---------- */
+const PINI=`<svg width="10" height="12" viewBox="0 0 24 28" fill="currentColor" style="vertical-align:-1px;margin-right:4px"><path d="M12 0C5.4 0 0 5.2 0 11.6 0 20.3 12 28 12 28s12-7.7 12-16.4C24 5.2 18.6 0 12 0zm0 16a4.4 4.4 0 1 1 0-8.8 4.4 4.4 0 0 1 0 8.8z"/></svg>`;
+const PW=1120,PH=636;
+const PS=[
+ {sel:'#pin',lab:'type a pincode',do:'Check if Circle delivers to you',try:'Try 560034. Or try 110001 to see a pincode Circle can’t deliver to.',why:'The delivery bar Circle already has becomes the check. A 6-digit pincode answers “can you deliver here?” with no map and no full address yet.',say:'Will it even deliver to me?',fill:()=>{P.q('#pin').value='560034';checkPin()}},
+ {sel:'#buy',lab:'now tap Buy Now',do:'Tap Buy Now',why:'The delivery date only appears once the pincode is known. Buy Now never looks disabled, so nobody mistakes it for “sold”.',say:'Delivers by Sunday. Buy.',fill:()=>P.q('#buy').click()},
+ {sel:'#ph',lab:'enter a number',do:'Enter any 10-digit mobile number, then Send OTP',try:'Switch to SMS if you like. Both work.',why:'The total comes first, so Rohan knows what he’ll pay before giving any details. SMS sits beside WhatsApp for buyers who don’t use it.',say:'₹50,000, all in. Fine, here’s my number.',fill:()=>{P.q('#ph').value='9876543210';phoneOk();P.q('#send').click()}},
+ {sel:'.otp',lab:'code autofills',do:'Enter the 4-digit code, or wait a moment',why:'The code autofills where the phone allows it. The Pixel stays pinned at the top, so the purchase is never hidden behind a login.',say:'Waiting for the code… there it is.',fill:()=>fillOtp()},
+ {sel:'#flat',lab:'just the flat number',do:'Add a name and flat number, then Save',why:'Pincode and area carry over from the first step. The name is asked once, here, with what a courier needs.',say:'Flat number, done.',fill:()=>{P.q('#nm').value='Rohan';P.q('#flat').value='4B, Maple Residency';addrOk();P.q('#save').click()}},
+ {sel:'#pay',lab:'payment, at last',do:'This is the payment screen',why:'On the shortest path, that’s 9 actions from Circle’s homepage to paying, against 13 today just to reach an OTP. Tap Pay to finish.',say:'Paying already? That was quick.',fill:()=>P.q('#pay').click()},
+ {sel:null,do:'Rohan has paid',why:'One purchase decision, made once, carried all the way through.',say:'Done. Sunday it is.'}];
+const P={step:0,acts:4,pending:false,ok:false,timer:null,q:s=>document.querySelector('.app '+s)};
+function buildProto(){stage.innerHTML=`<div class="dev proto"><div class="col l" id="cl"><div class="who">${AV}Rohan</div></div>
+ <div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">circlestore.in/product/google-pixel-9-pro-xl-256-gb</span><span class="acts" id="acts">4 actions</span></div>
+ <div class="vp" id="vp"><div class="app" id="app">
+  <div class="ah"><div class="lg">circle<small id="hloc">${PINI}Add Location ⌄</small></div><div class="hl"><span>Categories</span><span>Team</span><span>Socials</span><span>Help Center</span></div><span class="sell">Sell →</span><span class="sgn">⇥ Sign in</span></div>
+  <div class="am"><div class="th"><i style="background-image:url(img/t0.jpg)"></i><i style="background-image:url(img/t1.jpg)"><b>▶ Video</b></i><i style="background-image:url(img/t2.jpg)"></i><i style="background-image:url(img/t3.jpg)"></i><i style="background-image:url(img/t4.jpg)"></i><i style="background-image:url(img/t5.jpg)"></i></div>
+   <div class="mi"><span>Regularly Used</span><em>▣ 6 &nbsp;▶ 1</em></div>
+   <div class="inf"><div class="tr"><h3>Google Pixel 9 Pro XL (256 GB)</h3><div class="ic2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></div></div>
+    <p class="ds">Regularly used, scuffs on bottom corners; screen intact. Tensor G4, 256 GB, 16 GB RAM. Handset only.</p>
+    <div class="pr"><b>₹50,000</b><s>₹1,24,999</s><em>60% OFF</em></div>
+    <div class="dm" id="dm"></div>
+    <div class="pop" data-t="Offer activity is outside this prototype."><b>Popular</b><svg width="12" height="14" viewBox="0 0 12 16"><path d="M6 0c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3-1-3 0-6 1-8z" fill="#f28b1d"/></svg> 10+ Offers Made ›<span class="st"><span style="color:#d6336c">◉</span>500+ <span style="color:#e83e6c">♥</span>99+</span></div>
+    <div class="gc"><div class="t1"><svg width="20" height="22" viewBox="0 0 24 26" fill="#7b2fb5"><circle cx="12" cy="9" r="8"/><path d="M6 15l-3 9 5-2 3 4 1-8zM18 15l3 9-5-2-3 4-1-8z"/><path d="M8.5 9l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2" fill="none"/></svg><div><b>Circle Guarantee: 3-Day Return Policy</b><span>Receive what you see or get your money back</span></div></div><div class="t2"><b>FREE</b> 6-Month Service Warranty Included</div></div>
+    <div class="cash">Earn up to <b>₹1,000</b> Circle Cash instantly on this order!</div>
+    <div class="cta"><button class="bn" id="buy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Buy Now</button><button class="mo" id="offer"><svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor"><rect x="1" y="2" width="4" height="14" rx="1"/><path d="M7 4h6l4 3h5v4h-7l-3-2H7z"/></svg>Make an Offer</button></div><div class="why0" id="why0"></div></div></div>
+  <div class="ov" id="ov"></div>
+  <aside class="dw" id="dw"><div class="dwh">Checkout<button id="x" aria-label="Close checkout">×</button></div>
+   <div class="it"><i></i><div><b>Google Pixel 9 Pro XL</b><span>Regularly Used · Delivery to <span id="dpin">560034</span> by Sun, 6 Dec</span></div><strong>₹50,000</strong></div>
+   <div class="stp2"><i data-s="0"></i><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i></div><div class="sl2"><span>Total</span><span>Verify</span><span>Address</span><span>Pay</span></div>
+   <div class="pn" data-p="0"><div class="rows"><div><span>Item price</span><span>₹50,000</span></div><div><span>Delivery</span><span>Free</span></div><div class="tt"><span>You pay</span><span>₹50,000</span></div></div>
+    <div class="cc">Earn up to ₹1,000 Circle Cash on this order</div>
+    <div class="fld"><label for="ph">Mobile number</label><div class="ph"><span>+91</span><input id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div></div>
+    <div class="via"><button class="on" data-v="WhatsApp">Code on WhatsApp</button><button data-v="SMS">Code by SMS</button></div>
+    <button class="pbtn" id="send" disabled>Send OTP</button></div>
+   <div class="pn" data-p="1"><p style="margin:0 0 4px;font-size:14px">Enter the code sent by <b id="via">WhatsApp</b> to <b id="phs"></b></p>
+    <div class="otp">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" data-o="${i}" aria-label="Digit ${i+1}">`).join('')}</div>
+    <p class="small" id="auto">Waiting for the code…</p><p class="small">Didn’t get it? Resend in 30s · <a style="color:#2b4fd6">Use SMS instead</a></p></div>
+   <div class="pn" data-p="2"><div class="fld"><label for="nm">Full name</label><input id="nm" placeholder="Name for delivery"></div>
+    <div class="fld"><label for="flat">Flat / house no. and building</label><input id="flat" placeholder="e.g. 4B, Maple Residency"></div>
+    <div class="fld"><label>Area</label><input readonly value="Koramangala, Bengaluru"></div>
+    <div class="fld"><label>Pincode</label><input readonly id="apin" value="560034"></div>
+    <button class="pbtn" id="save" disabled>Save and continue</button></div>
+   <div class="pn" data-p="3"><div class="rows"><div class="tt" style="border:0;padding:0"><span>You pay</span><span>₹50,000</span></div></div>
+    <div class="pm"><label class="on"><input type="radio" name="pm" checked> UPI</label><label><input type="radio" name="pm"> Credit / debit card</label><label><input type="radio" name="pm"> Net banking</label></div>
+    <button class="pbtn" id="pay">Pay ₹50,000</button><p class="small" style="margin-top:8px">Protected by Circle Guarantee. Released to the seller after verification.</p></div>
+   <div class="done" id="done"><div><b>✓ Order placed</b><span class="small">Prototype ends here. Delivery by Sun, 6 Dec.</span></div></div>
+  </aside><div class="toast2" id="toast2"></div>
+ </div><div class="ring" id="ring"></div><div class="clab" id="clab"></div></div></div>
+ <div class="col r" id="cr"></div></div>`;
+ const vp=$('#vp'),app=$('#app');
+ const fit=()=>{app.style.transform=`scale(${vp.clientWidth/PW})`;coach()};new ResizeObserver(fit).observe(vp);
+ dmEmpty();wire();P.step=0;P.acts=4;P.pending=false;P.ok=false;renderStep(false);setTimeout(fit,50)}
+function dmEmpty(){P.q('#dm').className='dm';P.q('#dm').innerHTML=`<label for="pin"><svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor"><path d="M1 2h13v10H1zM15 6h4l4 4v2h-8z"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="18" cy="14.5" r="2.3"/></svg>Check delivery</label><div class="dmr"><input id="pin" inputmode="numeric" maxlength="6" placeholder="Enter pincode"><button id="chk">Check</button></div><div class="hint">The delivery date shows here once we know your pincode.</div>`;
+ P.q('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});P.q('#chk').addEventListener('click',checkPin)}
+function bump(){P.acts++;const a=$('#acts');a.textContent=`${P.acts} actions`;a.classList.add('bump');setTimeout(()=>a.classList.remove('bump'),700)}
+function toast(t){const e=P.q('#toast2');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function checkPin(){const v=P.q('#pin').value.trim();const dm=P.q('#dm');
+ if(!/^\d{6}$/.test(v)){dm.classList.remove('shake');void dm.offsetWidth;dm.classList.add('shake');P.q('.hint').textContent='Enter all 6 digits of the pincode.';return}
+ bump();
+ if(/^560/.test(v)){P.ok=true;dm.className='dm ok';dm.innerHTML=`<div class="res"><span style="display:flex;gap:7px;align-items:center"><svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor"><path d="M1 2h13v10H1zM15 6h4l4 4v2h-8z"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="18" cy="14.5" r="2.3"/></svg><b>Delivery by Sun, 6 Dec</b> <span style="color:#4d7a3a">to ${v}, Koramangala</span></span><a id="chg">Change</a></div>`;
+  P.q('#hloc').innerHTML=PINI+'Koramangala '+v+' ⌄';P.q('#dpin').textContent=v;P.q('#apin').value=v;
+  const b=P.q('#buy');b.disabled=false;P.q('#why0').textContent='';
+  if(P.pending){P.pending=false;toast('Picking up where you left off…');setTimeout(openDw,700);return}
+  go(1)}
+ else{P.ok=false;dm.className='dm no';dm.innerHTML=`<div class="res"><span>✕ <b>We don’t deliver to ${v} yet</b></span><a id="chg">Change</a></div><div class="alts"><button data-t="We’ll tell you when Circle delivers there.">Notify me</button><button data-t="Would show similar phones that deliver to you.">Sellers near you</button></div>`;
+  P.q('#buy').disabled=true;P.q('#why0').textContent=`Not deliverable to ${v}. Change the pincode to buy.`;
+  sayLine('Not to my pincode? At least it says so.');help({k:'Edge case',do:'Can’t deliver here',why:'The button is disabled for a stated reason, with next steps, instead of looking broken.',try:'Tap Change and try 560034.'});coach('#chg','change it')}
+ P.q('#chg').addEventListener('click',()=>{P.ok=false;dmEmpty();P.q('#buy').disabled=false;P.q('#why0').textContent='';P.q('#hloc').innerHTML=PINI+'Add Location ⌄';go(0,true)})}
+function openDw(){app().classList.add('open');panel(0);setTimeout(()=>{P.q('#ph').focus({preventScroll:true});go(2)},420)}
+const app=()=>$('#app');
+function panel(i){document.querySelectorAll('.app .pn').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));document.querySelectorAll('.app .stp2 i').forEach(s=>s.classList.toggle('on',+s.dataset.s<=i))}
+function phoneOk(){P.q('#send').disabled=!/^\d{10}$/.test(P.q('#ph').value)}
+function addrOk(){P.q('#save').disabled=!(P.q('#nm').value.trim()&&P.q('#flat').value.trim())}
+function fillOtp(){const ins=[...document.querySelectorAll('.app .otp input')];'4821'.split('').forEach((d,i)=>setTimeout(()=>{ins[i].value=d;if(i===3)otpDone()},i*120))}
+function otpDone(){const ins=[...document.querySelectorAll('.app .otp input')];if(ins.some(i=>!i.value))return;clearTimeout(P.timer);P.q('#auto').textContent='✓ Verified';bump();setTimeout(()=>{panel(2);go(4);setTimeout(()=>P.q('#nm').focus({preventScroll:true}),300)},500)}
+function wire(){
+ P.q('#buy').addEventListener('click',()=>{if(P.q('#buy').disabled)return;bump();
+  if(!P.ok){P.pending=true;const dm=P.q('#dm');dm.classList.remove('shake');void dm.offsetWidth;dm.classList.add('shake');P.q('#pin').focus({preventScroll:true});
+   sayLine('Buy… oh, it needs my pincode first.');help({k:'Buy Now before a pincode',do:'Enter a pincode. Checkout will open on its own',why:'The tap on Buy Now is remembered. Once delivery is confirmed, Rohan goes straight to checkout, never back to the listing.',try:'Try 560034.'});coach('#pin','pincode first');return}
+  openDw()});
+ P.q('#offer').addEventListener('click',()=>toast('Make an Offer is outside this prototype.'));
+ P.q('#x').addEventListener('click',()=>{app().classList.remove('open');toast('Checkout closed. Your progress is kept.');setTimeout(()=>coach(),400)});
+ P.q('#ov').addEventListener('click',()=>P.q('#x').click());
+ P.q('#ph').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');phoneOk()});
+ document.querySelectorAll('.app .via button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.app .via button').forEach(x=>x.classList.toggle('on',x===b));P.q('#via').textContent=b.dataset.v}));
+ P.q('#send').addEventListener('click',()=>{if(P.q('#send').disabled)return;bump();const v=P.q('#ph').value;P.q('#phs').textContent='+91 '+v.slice(0,2)+'••••••'+v.slice(8);
+  panel(1);go(3);setTimeout(()=>document.querySelector('.app .otp input').focus({preventScroll:true}),300);P.timer=setTimeout(fillOtp,3500)});
+ document.querySelectorAll('.app .otp input').forEach((inp,i,all)=>{inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(-1);if(inp.value&&all[i+1])all[i+1].focus();otpDone()});
+  inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&all[i-1])all[i-1].focus()})});
+ ['#nm','#flat'].forEach(s=>P.q(s).addEventListener('input',addrOk));
+ P.q('#save').addEventListener('click',()=>{if(P.q('#save').disabled)return;bump();panel(3);go(5)});
+ document.querySelectorAll('.app .pm label').forEach(l=>l.addEventListener('click',()=>document.querySelectorAll('.app .pm label').forEach(x=>x.classList.toggle('on',x===l))));
+ P.q('#pay').addEventListener('click',()=>{P.q('#done').classList.add('on');go(6)});
+ document.querySelector('.app').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)toast(t.dataset.t)})}
+function sayLine(t){const cl=$('#cl');const ex=[...cl.querySelectorAll('.say')];ex.forEach(x=>x.classList.add('old'));if(ex.length>=3)ex[0].remove();
+ const e=document.createElement('div');e.className='say enter';e.textContent=t;cl.appendChild(e)}
+function help(h){const s=PS[P.step];$('#cr').innerHTML=`<div class="help enter"><div class="k">${h.k||(P.step<6?`Step ${P.step+1} of 6`:'Done')}</div><h5>${h.do}</h5>${h.try?`<p class="try">${h.try}</p>`:''}<div class="w"><b>Why this decision</b>${h.why}</div>
+ <div class="bt">${s.fill&&!h.k?'<button id="fillb">Do it for me</button>':''}<button class="g" id="rst">Restart</button></div></div>`;
+ const fb=$('#fillb');if(fb)fb.addEventListener('click',()=>{const f=PS[P.step].fill;if(f)f()});$('#rst').addEventListener('click',buildProto)}
+function go(n,quiet){P.step=n;renderStep(quiet)}
+function renderStep(quiet){const s=PS[P.step];if(!quiet)sayLine(s.say);help(s);setTimeout(()=>coach(),P.step>=2?450:60)}
+function coach(sel,lab){const ring=$('#ring'),cl=$('#clab'),vp=$('#vp');if(!ring||!vp)return;
+ if(sel===undefined){const s=PS[P.step];sel=s.sel;lab=s.lab;if(P.step>=2&&!app().classList.contains('open')){sel='#buy';lab='reopen checkout'}}
+ const t=sel&&document.querySelector('.app '+sel);if(!t){ring.style.opacity=0;cl.style.opacity=0;return}
+ const r=t.getBoundingClientRect(),v=vp.getBoundingClientRect();const x=r.left-v.left,y=r.top-v.top;
+ Object.assign(ring.style,{opacity:1,left:x-5+'px',top:y-5+'px',width:r.width+10+'px',height:r.height+10+'px'});
+ cl.style.opacity=1;cl.innerHTML=lab+`<svg width="60" height="40"><path d="M10 34 C 20 10, 40 6, 56 4"/></svg>`;
+ const cw=cl.offsetWidth,ch=cl.offsetHeight;let lx=x-cw-30,ly=y-ch-18,below=false;
+ if(lx<8){lx=Math.min(x+r.width+28,v.width-cw-8);}
+ if(ly<6){ly=y+r.height+16;below=true}
+ Object.assign(cl.style,{left:lx+'px',top:ly+'px'});
+ const sv=cl.querySelector('svg');const ax=x+r.width/2-lx,ay=below?y+r.height-ly:y-ly;
+ const sx=ax<0?0:ax>cw?cw:cw/2,sy=below?0:ch;
+ Object.assign(sv.style,{left:Math.min(sx,ax)+'px',top:Math.min(sy,ay)+'px',width:Math.abs(ax-sx)+'px',height:Math.abs(ay-sy)+'px'});
+ sv.setAttribute('viewBox',`0 0 ${Math.max(1,Math.abs(ax-sx))} ${Math.max(1,Math.abs(ay-sy))}`);sv.setAttribute('preserveAspectRatio','none');
+ const w=Math.abs(ax-sx),h=Math.abs(ay-sy);const fx=sx<=ax?0:w,fy=sy<=ay?0:h,tx=w-fx,ty=h-fy;
+ sv.innerHTML=`<path d="M${fx} ${fy} Q ${fx} ${ty}, ${tx} ${ty}"/><path d="M${tx} ${ty} l ${fx<tx?-9:9} ${fy<ty?-4:4} M${tx} ${ty} l ${fx<tx?-3:3} ${fy<ty?-10:10}"/>`}
+
+/* flatten beats */
+const flat=[];S.forEach((s,i)=>{const n=s.t==='dev'?s.beats.length:1;for(let b=0;b<n;b++)flat.push([i,b])});
+const $=q=>document.querySelector(q);const stage=$('#stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pos=-1,curScene=-1;
+const actsTo=p=>{let t=0;for(let k=0;k<=p;k++){const[i,b]=flat[k];const s=S[i];if(s.t==='dev')t+=s.beats[b].add||0}return t};
+const resolve=(s,b,key)=>{for(let k=b;k>=0;k--)if(s.beats[k][key]!==undefined)return s.beats[k][key]};
+
+function layer(img,z,mk,good,tag){const d=document.createElement('div');d.className='ly';d.innerHTML=`<img src="img/${img}" alt="Circle screen: ${img.replace('.jpg','')}">`;setZ(d,z);marks(d,mk,good,tag);return d}
+function setZ(d,z){const[x,y,s]=z||[50,50,1];const cx=s>1?Math.min(100-50/s,Math.max(50/s,x)):50,cy=s>1?Math.min(100-50/s,Math.max(50/s,y)):50;
+ d.style.transform=`scale(${s}) translate(${50-cx}%,${50-cy}%)`}
+function marks(d,mk,good,tag){d.querySelectorAll('.mk,.tag').forEach(m=>m.remove());(mk||[]).forEach(([x,y,w,h])=>{const m=document.createElement('span');m.className='mk'+(good?' g':'');
+ Object.assign(m.style,{left:x-w/2+'%',top:y-h/2+'%',width:w+'%',height:h+'%'});d.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'))});
+ if(tag){const t=document.createElement('span');t.className='tag';t.textContent=tag[0];Object.assign(t.style,{left:tag[1]+'%',top:tag[2]+'%'});d.appendChild(t)}}
+
+function buildDev(){stage.innerHTML=`<div class="dev"><div class="col l" id="cl"><div class="who">${AV}Rohan</div></div>
+ <div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url" id="url"></span><span class="acts" id="acts"></span></div><div class="vp" id="vp"></div></div>
+ <div class="col r" id="cr"></div></div>`}
+
+function renderDev(s,b,fwd,fresh){
+ const bt=s.beats[b];const img=resolve(s,b,'img');const z=bt.z||resolve(s,b,'z');
+ const vp=$('#vp');let cur=vp.lastElementChild;
+ if(!cur||cur.dataset.img!==img){const nl=layer(img,z,bt.mk,bt.mkg,bt.tag);nl.dataset.img=img;
+  if(cur&&!fresh){nl.style.opacity=0;vp.appendChild(nl);requestAnimationFrame(()=>requestAnimationFrame(()=>{nl.style.opacity=1}));const old=cur;setTimeout(()=>old.remove(),600)}
+  else{vp.innerHTML='';vp.appendChild(nl)}}
+ else{setZ(cur,z);marks(cur,bt.mk,bt.mkg,bt.tag)}
+ $('#url').textContent=resolve(s,b,'url');
+ const a=actsTo(pos);const ac=$('#acts');const prev=ac.dataset.v;ac.textContent=`${a} action${a===1?'':'s'}`;ac.dataset.v=a;
+ if(prev!==undefined&&+prev<a){ac.classList.add('bump');setTimeout(()=>ac.classList.remove('bump'),700)}
+ /* bubbles: last 3 */
+ const cl=$('#cl');cl.querySelectorAll('.say').forEach(x=>x.remove());
+ for(let k=Math.max(0,b-2);k<=b;k++){const e=document.createElement('div');e.className='say'+(k<b?' old':'')+(k===b&&fwd?' enter':'');e.textContent=s.beats[k].say;cl.appendChild(e)}
+ /* notes: last 2 that exist */
+ const cr=$('#cr');cr.innerHTML='';const ns=[];for(let k=0;k<=b;k++)if(s.beats[k].n)ns.push(k);
+ ns.slice(-2).forEach(k=>{const[t,h,p,sv]=s.beats[k].n;const e=document.createElement('div');e.className='nt'+(t==='g'?' good':'')+(k<b||(k!==b&&ns.length)?' old':'')+(k===b&&fwd?' enter':'');
+  if(k!==b)e.classList.add('old');
+  e.innerHTML=`<h5>${t==='g'?CHK:PIN}${h}</h5><p>${p}</p><span class="sv ${sv}">${t==='g'?'Keep this':SV[sv]}</span>`;cr.appendChild(e)})}
+
+function afterTx(s){const hb=$('#hb');if(hb){const mx=6;hb.innerHTML=HB.map(([c,n,v])=>`<div class="br hr${v>=5?' hi':''}"><span><em class="hc">${c}</em>${n}</span><b>${v}</b><span class="t"><i style="background:${v>=5?'var(--lime)':'#5d615a'}" data-w="${v/mx*100}"></i></span></div>`).join('')+`<p class="fine" style="margin:4px 0 0">Lime marks the three heuristics broken most. One issue can break more than one heuristic, so the bars add up to more than 19.</p>`}
+ stage.querySelectorAll('.br .t i').forEach(i=>requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=i.dataset.w+'%')));
+ const tr=$('#trk');if(tr){const st=[['Land',''],['Search',''],['Product',''],['Location','d'],['Buy again','d'],['Sign in','d'],['Checkout','q']];
+  tr.innerHTML=st.map(([n,c],i)=>`<div class="stp ${c}" style="animation-delay:${i*.12}s"><i>${c==='q'?'?':i+1}</i>${n}</div>`).join('')
+  +`<div class="wall" style="left:${3/7*100}%;animation-delay:1s"></div><div class="wall" style="left:${5/7*100}%;animation-delay:1.2s"></div>`}}
+
+function show(p,fwd){p=Math.max(0,Math.min(flat.length-1,p));if(p===pos)return;const[i,b]=flat[p];const s=S[i];const sceneChange=i!==curScene;pos=p;
+ const paint=fresh=>{if(s.t==='proto'){buildProto()}else if(s.t==='dev'){if(fresh)buildDev();renderDev(s,b,fwd,fresh)}else{stage.innerHTML=`<div class="tx">${s.html}</div>`;afterTx(s)}};
+ if(sceneChange){curScene=i;if(RM||stage.innerHTML===''){paint(true);}else{stage.classList.add('out');setTimeout(()=>{paint(true);stage.classList.remove('out')},300)}}
+ else paint(false);
+ $('#bar').style.width=(p/(flat.length-1)*100)+'%';$('#ctr').textContent=`${i+1} / ${S.length}`;document.querySelectorAll('.chap button').forEach(c=>c.classList.toggle('on',(i>=16)===(c.dataset.ch==='16')));
+ $('#pv').disabled=p===0;$('#nx').disabled=p===flat.length-1;
+ const h='#'+(i+1);if(location.hash!==h)history.replaceState(null,'',h)}
+
+document.querySelector('.chap').addEventListener('click',e=>{const c=e.target.closest('[data-ch]');if(c)toScene(+c.dataset.ch)});
+const next=()=>show(pos+1,true),prev=()=>show(pos-1,false);
+const toScene=i=>show(flat.findIndex(f=>f[0]===i),true);
+$('#nx').addEventListener('click',e=>{e.stopPropagation();next()});$('#pv').addEventListener('click',e=>{e.stopPropagation();prev()});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,.app'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}});
+stage.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){toScene(+g.dataset.go);return}if(e.target.closest('[data-next]')){next();return}if(e.target.closest('.proto'))return;if(e.target.closest('button,a,input'))return;(e.clientX<innerWidth*0.4?prev:next)()});
+stage.addEventListener('mousemove',e=>{stage.dataset.side=e.target.closest('.proto,button,a,input')?'':(e.clientX<innerWidth*0.4?'l':'r')});
+let tx0=null;addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx0===null)return;const d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>50)(d<0?next:prev)();tx0=null},{passive:true});
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&n-1!==curScene)toScene(n-1)});
+const n0=parseInt(location.hash.slice(1));show(n0&&n0<=S.length?flat.findIndex(f=>f[0]===n0-1):0,true);
+}
+</script>
+</body>
+</html>
