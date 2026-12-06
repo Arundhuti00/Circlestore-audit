@@ -209,11 +209,12 @@ h1 em,h2 em{font-style:normal;color:var(--dim)}
 .toast2{position:absolute;left:50%;bottom:18px;transform:translate(-50%,20px);background:#141414;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:all .3s;pointer-events:none}
 .toast2.on{opacity:1;transform:translate(-50%,0)}
 /* coach mark */
-.ring{position:absolute;border-radius:12px;box-shadow:0 0 0 3px var(--lime),0 0 0 9px rgba(182,227,79,.25),0 0 30px rgba(182,227,79,.6);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.3,1);animation:pulse 1.6s ease-in-out infinite;z-index:5}
-@keyframes pulse{50%{box-shadow:0 0 0 3px var(--lime),0 0 0 14px rgba(182,227,79,.12),0 0 40px rgba(182,227,79,.7)}}
-.clab{position:absolute;z-index:6;pointer-events:none;font-family:'Caveat',cursive;font-size:24px;font-weight:600;color:#111;background:var(--lime);padding:2px 12px;border-radius:999px;white-space:nowrap;transition:all .45s cubic-bezier(.3,.8,.3,1);box-shadow:0 6px 20px rgba(0,0,0,.3)}
-.clab svg{position:absolute;overflow:visible}
-.clab path{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round}
+.ring{display:none}
+.clab{position:absolute;z-index:6;pointer-events:none;width:26px;height:26px;transition:left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1),opacity .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.clab svg{display:block;width:26px;height:26px;animation:nudgeR 1.1s ease-in-out infinite}
+.clab.dn svg{animation-name:nudgeD}
+@keyframes nudgeR{50%{transform:translateX(4px)}}@keyframes nudgeD{50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.clab svg{animation:none}}
 .help{border-radius:16px;background:var(--note);color:var(--noteInk);padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 .help .k{font-size:12px;font-weight:600;color:#5b6b33;text-transform:none;margin-bottom:4px}
 .help h5{margin:0 0 10px;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
@@ -463,22 +464,13 @@ function help(h){const s=PS[P.step];$('#cr').innerHTML=`<div class="help enter">
  const fb=$('#fillb');if(fb)fb.addEventListener('click',()=>{const f=PS[P.step].fill;if(f)f()});$('#rst').addEventListener('click',buildProto)}
 function go(n,quiet){P.step=n;renderStep(quiet)}
 function renderStep(quiet){const s=PS[P.step];if(!quiet)sayLine(s.say);help(s);setTimeout(()=>coach(),P.step>=2?450:60)}
-function coach(sel,lab){const ring=$('#ring'),cl=$('#clab'),vp=$('#vp');if(!ring||!vp)return;
- if(sel===undefined){const s=PS[P.step];sel=s.sel;lab=s.lab;if(P.step>=2&&!app().classList.contains('open')){sel='#buy';lab='reopen checkout'}}
- const t=sel&&document.querySelector('.app '+sel);if(!t){ring.style.opacity=0;cl.style.opacity=0;return}
+function coach(sel){const cl=$('#clab'),vp=$('#vp');if(!cl||!vp)return;
+ if(sel===undefined){const s=PS[P.step];sel=s.sel;if(P.step>=2&&!app().classList.contains('open'))sel='#buy'}
+ const t=sel&&document.querySelector('.app '+sel);if(!t){cl.style.opacity=0;return}
  const r=t.getBoundingClientRect(),v=vp.getBoundingClientRect();const x=r.left-v.left,y=r.top-v.top;
- Object.assign(ring.style,{opacity:1,left:x-5+'px',top:y-5+'px',width:r.width+10+'px',height:r.height+10+'px'});
- cl.style.opacity=1;cl.innerHTML=lab+`<svg width="60" height="40"><path d="M10 34 C 20 10, 40 6, 56 4"/></svg>`;
- const cw=cl.offsetWidth,ch=cl.offsetHeight;let lx=x-cw-30,ly=y-ch-18,below=false;
- if(lx<8){lx=Math.min(x+r.width+28,v.width-cw-8);}
- if(ly<6){ly=y+r.height+16;below=true}
- Object.assign(cl.style,{left:lx+'px',top:ly+'px'});
- const sv=cl.querySelector('svg');const ax=x+r.width/2-lx,ay=below?y+r.height-ly:y-ly;
- const sx=ax<0?0:ax>cw?cw:cw/2,sy=below?0:ch;
- Object.assign(sv.style,{left:Math.min(sx,ax)+'px',top:Math.min(sy,ay)+'px',width:Math.abs(ax-sx)+'px',height:Math.abs(ay-sy)+'px'});
- sv.setAttribute('viewBox',`0 0 ${Math.max(1,Math.abs(ax-sx))} ${Math.max(1,Math.abs(ay-sy))}`);sv.setAttribute('preserveAspectRatio','none');
- const w=Math.abs(ax-sx),h=Math.abs(ay-sy);const fx=sx<=ax?0:w,fy=sy<=ay?0:h,tx=w-fx,ty=h-fy;
- sv.innerHTML=`<path d="M${fx} ${fy} Q ${fx} ${ty}, ${tx} ${ty}"/><path d="M${tx} ${ty} l ${fx<tx?-9:9} ${fy<ty?-4:4} M${tx} ${ty} l ${fx<tx?-3:3} ${fy<ty?-10:10}"/>`}
+ const down=x<34;cl.classList.toggle('dn',down);cl.style.opacity=1;
+ cl.innerHTML=down?'<svg viewBox="0 0 24 24"><path d="M12 3v15M5 12l7 7 7-7" fill="none" stroke="#b6e34f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="#b6e34f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ if(down)Object.assign(cl.style,{left:x+Math.min(r.width/2,40)-13+'px',top:y-30+'px'});else Object.assign(cl.style,{left:x-32+'px',top:y+r.height/2-13+'px'})}
 
 /* flatten beats */
 const flat=[];S.forEach((s,i)=>{const n=s.t==='dev'?s.beats.length:1;for(let b=0;b<n;b++)flat.push([i,b])});
