@@ -370,7 +370,7 @@ const PW=1120,PH=636;
 const PS=[
  {sel:'#pin',lab:'type a pincode',do:'Check if Circle delivers to you',try:'Try 560034. Or try 110001 to see a pincode Circle can’t deliver to.',why:'The delivery bar Circle already has becomes the check. A 6-digit pincode answers “can you deliver here?” with no map and no full address yet.',say:'Will it even deliver to me?',fill:()=>{P.q('#pin').value='560034';checkPin()}},
  {sel:'#buy',lab:'now tap Buy Now',do:'Tap Buy Now',why:'The delivery date only appears once the pincode is known. Buy Now never looks disabled, so nobody mistakes it for “sold”.',say:'Delivers by Sunday. Buy.',fill:()=>P.q('#buy').click()},
- {sel:'#ph',lab:'enter a number',do:'Enter any 10-digit mobile number, then Send OTP',try:'Switch to SMS if you like. Both work.',why:'The total comes first, so Rohan knows what he’ll pay before giving any details. SMS sits beside WhatsApp for buyers who don’t use it.',say:'₹50,000, all in. Fine, here’s my number.',fill:()=>{P.q('#ph').value='9876543210';phoneOk();P.q('#send').click()}},
+ {sel:'#ph',lab:'enter a number',do:'Enter any 10-digit mobile number, then Send OTP',try:'Switch to SMS if you like. Both work.',why:'The total comes first, so Rohan knows what he’ll pay before giving any details. SMS sits beside WhatsApp for buyers who don’t use it.',say:'₹50,500 with the guarantee. Fine, here’s my number.',fill:()=>{P.q('#ph').value='9876543210';phoneOk();P.q('#send').click()}},
  {sel:'.otp',lab:'code autofills',do:'Enter the 4-digit code, or wait a moment',why:'The code autofills where the phone allows it. The Pixel stays pinned at the top, so the purchase is never hidden behind a login.',say:'Waiting for the code… there it is.',fill:()=>fillOtp()},
  {sel:'#flat',lab:'just the flat number',do:'Add a name and flat number, then Save',why:'Pincode and area carry over from the first step. The name is asked once, here, with what a courier needs.',say:'Flat number, done.',fill:()=>{P.q('#nm').value='Rohan';P.q('#flat').value='4B, Maple Residency';addrOk();P.q('#save').click()}},
  {sel:'#pay',lab:'payment, at last',do:'This is the payment screen',why:'On the shortest path, that’s 9 actions from Circle’s homepage to paying, against 13 today just to reach an OTP. Tap Pay to finish.',say:'Paying already? That was quick.',fill:()=>P.q('#pay').click()},
@@ -394,7 +394,7 @@ function buildProto(){stage.innerHTML=`<div class="dev proto"><div class="col l"
   <aside class="dw" id="dw"><div class="dwh">Checkout<button id="x" aria-label="Close checkout">×</button></div>
    <div class="it"><i></i><div><b>Google Pixel 9 Pro XL</b><span>Regularly Used · Delivery to <span id="dpin">560034</span> by Sun, 6 Dec</span></div><strong>₹50,000</strong></div>
    <div class="stp2"><i data-s="0"></i><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i></div><div class="sl2"><span>Total</span><span>Verify</span><span>Address</span><span>Pay</span></div>
-   <div class="pn" data-p="0"><div class="rows"><div><span>Item price</span><span>₹50,000</span></div><div><span>Delivery</span><span>Free</span></div><div class="tt"><span>You pay</span><span>₹50,000</span></div></div>
+   <div class="pn" data-p="0"><div class="rows"><div><span>Item price</span><span>₹50,000</span></div><div><span>Delivery</span><span>Free</span></div><div><span>Circle Guarantee fee</span><span>₹500</span></div><div class="tt"><span>You pay</span><span>₹50,500</span></div></div>
     <div class="cc">Earn up to ₹1,000 Circle Cash on this order</div>
     <div class="fld"><label for="ph">Mobile number</label><div class="ph"><span>+91</span><input id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div></div>
     <div class="via"><button class="on" data-v="WhatsApp">Code on WhatsApp</button><button data-v="SMS">Code by SMS</button></div>
@@ -407,9 +407,9 @@ function buildProto(){stage.innerHTML=`<div class="dev proto"><div class="col l"
     <div class="fld"><label>Area</label><input readonly value="Koramangala, Bengaluru"></div>
     <div class="fld"><label>Pincode</label><input readonly id="apin" value="560034"></div>
     <button class="pbtn" id="save" disabled>Save and continue</button></div>
-   <div class="pn" data-p="3"><div class="rows"><div class="tt" style="border:0;padding:0"><span>You pay</span><span>₹50,000</span></div></div>
+   <div class="pn" data-p="3"><div class="rows"><div class="tt" style="border:0;padding:0"><span>You pay</span><span>₹50,500</span></div></div>
     <div class="pm"><label class="on"><input type="radio" name="pm" checked> UPI</label><label><input type="radio" name="pm"> Credit / debit card</label><label><input type="radio" name="pm"> Net banking</label></div>
-    <button class="pbtn" id="pay">Pay ₹50,000</button><p class="small" style="margin-top:8px">Protected by Circle Guarantee. Released to the seller after verification.</p></div>
+    <button class="pbtn" id="pay">Pay ₹50,500</button><p class="small" style="margin-top:8px">Protected by Circle Guarantee. Released to the seller after verification.</p></div>
    <div class="done" id="done"><div><b>✓ Order placed</b><span class="small">Prototype ends here. Delivery by Sun, 6 Dec.</span></div></div>
   </aside><div class="toast2" id="toast2"></div>
  </div><div class="ring" id="ring"></div><div class="clab" id="clab"></div></div></div>
@@ -424,7 +424,7 @@ function toast(t){const e=P.q('#toast2');e.textContent=t;e.classList.add('on');c
 function checkPin(){const v=P.q('#pin').value.trim();const dm=P.q('#dm');const h=P.q('.hint');
  if(!/^\d{6}$/.test(v)){dm.classList.remove('shake');void dm.offsetWidth;dm.classList.add('shake');h.className='hint';h.textContent='Enter all 6 digits of the pincode.';return}
  bump();P.checked=v;
- if(/^560/.test(v)){P.ok=true;dm.className='dm ok';h.className='hint rok';h.innerHTML=`<svg width="16" height="12" viewBox="0 0 24 18" fill="currentColor"><path d="M1 2h13v10H1zM15 6h4l4 4v2h-8z"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="18" cy="14.5" r="2.3"/></svg><b>Delivery by Sun, 6 Dec</b><span>· Koramangala, Bengaluru</span>`;
+ if(/^560/.test(v)){P.ok=true;dm.className='dm ok';h.className='hint rok';h.innerHTML=`<b>Delivery by Sun, 6 Dec</b><span>· Koramangala, Bengaluru</span>`;
   P.q('#hloc').innerHTML=PINI+'Koramangala '+v+' ⌄';P.q('#dpin').textContent=v;P.q('#apin').value=v;
   P.q('#buy').disabled=false;P.q('#why0').textContent='';
   if(P.pending){P.pending=false;toast('Picking up where you left off…');setTimeout(openDw,700);return}
