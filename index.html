@@ -155,6 +155,8 @@ h1 em,h2 em{font-style:normal;color:var(--dim)}
 .dm .res b{font-weight:700}
 .dm .res a{color:#2b4fd6;font-size:12px;cursor:pointer;white-space:nowrap;font-weight:600}
 .dm .alts{display:flex;gap:8px;margin-top:6px}.dm .alts button{height:26px;font:inherit;font-size:11.5px;border-radius:7px;border:1px solid #e3b7b2;background:#fff;color:#a2342b;padding:0 10px}
+.dm .hint.rok{display:flex;align-items:center;gap:7px;color:#1c6b1c;font-size:13px;margin-top:7px}.dm .hint.rok span{color:#4d7a3a}
+.dm .hint.rno{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#a2342b;font-size:13px;margin-top:7px}.dm .hint.rno .alts{display:flex;gap:6px;margin:0}
 .shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .pop{display:flex;align-items:center;gap:8px;background:#e8f0fd;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:9px;color:#2a3550}
 .pop b{color:#1d3a8a;font-weight:700}.pop .st{margin-left:auto;display:flex;gap:12px;font-weight:600}
@@ -416,21 +418,22 @@ function buildProto(){stage.innerHTML=`<div class="dev proto"><div class="col l"
  const fit=()=>{app.style.transform=`scale(${vp.clientWidth/PW})`;coach()};new ResizeObserver(fit).observe(vp);
  dmEmpty();wire();P.step=0;P.acts=4;P.pending=false;P.ok=false;renderStep(false);setTimeout(fit,50)}
 function dmEmpty(){P.q('#dm').className='dm';P.q('#dm').innerHTML=`<label for="pin"><svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor"><path d="M1 2h13v10H1zM15 6h4l4 4v2h-8z"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="18" cy="14.5" r="2.3"/></svg>Check delivery</label><div class="dmr"><input id="pin" inputmode="numeric" maxlength="6" placeholder="Enter pincode"><button id="chk">Check</button></div><div class="hint">The delivery date shows here once we know your pincode.</div>`;
- P.q('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});P.q('#chk').addEventListener('click',checkPin)}
+ P.q('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});P.q('#pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');pinEdited()});P.q('#chk').addEventListener('click',checkPin)}
 function bump(){P.acts++;const a=$('#acts');a.textContent=`${P.acts} actions`;a.classList.add('bump');setTimeout(()=>a.classList.remove('bump'),700)}
 function toast(t){const e=P.q('#toast2');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
-function checkPin(){const v=P.q('#pin').value.trim();const dm=P.q('#dm');
- if(!/^\d{6}$/.test(v)){dm.classList.remove('shake');void dm.offsetWidth;dm.classList.add('shake');P.q('.hint').textContent='Enter all 6 digits of the pincode.';return}
- bump();
- if(/^560/.test(v)){P.ok=true;dm.className='dm ok';dm.innerHTML=`<div class="res"><span style="display:flex;gap:7px;align-items:center"><svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor"><path d="M1 2h13v10H1zM15 6h4l4 4v2h-8z"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="18" cy="14.5" r="2.3"/></svg><b>Delivery by Sun, 6 Dec</b> <span style="color:#4d7a3a">to ${v}, Koramangala</span></span><a id="chg">Change</a></div>`;
+function checkPin(){const v=P.q('#pin').value.trim();const dm=P.q('#dm');const h=P.q('.hint');
+ if(!/^\d{6}$/.test(v)){dm.classList.remove('shake');void dm.offsetWidth;dm.classList.add('shake');h.className='hint';h.textContent='Enter all 6 digits of the pincode.';return}
+ bump();P.checked=v;
+ if(/^560/.test(v)){P.ok=true;dm.className='dm ok';h.className='hint rok';h.innerHTML=`<svg width="16" height="12" viewBox="0 0 24 18" fill="currentColor"><path d="M1 2h13v10H1zM15 6h4l4 4v2h-8z"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="18" cy="14.5" r="2.3"/></svg><b>Delivery by Sun, 6 Dec</b><span>· Koramangala, Bengaluru</span>`;
   P.q('#hloc').innerHTML=PINI+'Koramangala '+v+' ⌄';P.q('#dpin').textContent=v;P.q('#apin').value=v;
-  const b=P.q('#buy');b.disabled=false;P.q('#why0').textContent='';
+  P.q('#buy').disabled=false;P.q('#why0').textContent='';
   if(P.pending){P.pending=false;toast('Picking up where you left off…');setTimeout(openDw,700);return}
   go(1)}
- else{P.ok=false;dm.className='dm no';dm.innerHTML=`<div class="res"><span>✕ <b>We don’t deliver to ${v} yet</b></span><a id="chg">Change</a></div><div class="alts"><button data-t="We’ll tell you when Circle delivers there.">Notify me</button><button data-t="Would show similar phones that deliver to you.">Sellers near you</button></div>`;
-  P.q('#buy').disabled=true;P.q('#why0').textContent=`Not deliverable to ${v}. Change the pincode to buy.`;
-  sayLine('Not to my pincode? At least it says so.');help({k:'Edge case',do:'Can’t deliver here',why:'The button is disabled for a stated reason, with next steps, instead of looking broken.',try:'Tap Change and try 560034.'});coach('#chg','change it')}
- P.q('#chg').addEventListener('click',()=>{P.ok=false;dmEmpty();P.q('#buy').disabled=false;P.q('#why0').textContent='';P.q('#hloc').innerHTML=PINI+'Add Location ⌄';go(0,true)})}
+ else{P.ok=false;dm.className='dm no';h.className='hint rno';h.innerHTML=`<b>We don’t deliver to ${v} yet</b><span class="alts"><button data-t="We’ll tell you when Circle delivers there.">Notify me</button><button data-t="Would show similar phones that deliver to you.">Sellers near you</button></span>`;
+  P.q('#buy').disabled=true;P.q('#why0').textContent=`Not deliverable to ${v}. Try another pincode to buy.`;
+  sayLine('Not to my pincode? At least it says so.');help({k:'Edge case',do:'Can’t deliver here',why:'The button is disabled for a stated reason, with next steps, instead of looking broken.',try:'Edit the pincode and try 560034.'});coach('#pin')}}
+function pinEdited(){if(!P.checked||P.q('#pin').value.trim()===P.checked)return;P.checked=null;P.ok=false;const dm=P.q('#dm'),h=P.q('.hint');dm.className='dm';h.className='hint';h.textContent='The delivery date shows here once we know your pincode.';
+ P.q('#buy').disabled=false;P.q('#why0').textContent='';P.q('#hloc').innerHTML=PINI+'Add Location ⌄';if(P.step===1)go(0,true)}
 function openDw(){app().classList.add('open');panel(0);setTimeout(()=>{P.q('#ph').focus({preventScroll:true});go(2)},420)}
 const app=()=>$('#app');
 function panel(i){document.querySelectorAll('.app .pn').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));document.querySelectorAll('.app .stp2 i').forEach(s=>s.classList.toggle('on',+s.dataset.s<=i))}
